@@ -21,3 +21,11 @@ The file never changes, so the test gives the same result every time, runs offli
 
 **Missing `tags`**
 Decision: a missing or null `tags` key gives an empty list, because the UI can loop over it without a null check. The same goes for `images` and `reviews`. `brand` stays nullable.
+
+## Part 4
+
+**`?delay=3000` and leaving the screen**
+The user leaves, `BlocProvider` closes the Cubit, and 3 seconds later the request finishes. Without `isClosed`, `emit` runs on a closed Cubit and throws `StateError: Cannot emit new states after calling close`, an uncaught error from a screen nobody is looking at any more. With the check, the late answer is dropped.
+
+**`isA<...>()` in the Cubit tests**
+`ProductsLoaded` has no `==`, so two instances with the same products are still different objects and `expect(..., ProductsLoaded([...]))` would fail. `isA<ProductsLoaded>()` only checks the type. To compare by value, override `==` and `hashCode` in the state classes (or extend `Equatable` and list `products` and `total` in `props`).
